@@ -6,13 +6,9 @@ type: table
 
 # ods_vk_items
 
-**Dataset:** `internal.cappy_vk_lsvd_3w`
-
 ## Description
 
 VK-LSVD 原始视频元数据快照，每行一个视频
-
-**Row count:** 19,627,601
 
 ## Columns (4)
 

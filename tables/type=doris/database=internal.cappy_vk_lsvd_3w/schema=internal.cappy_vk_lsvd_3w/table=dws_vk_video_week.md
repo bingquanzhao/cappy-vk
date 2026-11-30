@@ -6,13 +6,9 @@ type: table
 
 # dws_vk_video_week
 
-**Dataset:** `internal.cappy_vk_lsvd_3w`
-
 ## Description
 
 视频周表现汇总，每行一个视频在一个相对周内的展示、观看和反馈计数
-
-**Row count:** 10,504,082
 
 ## Columns (14)
 
@@ -31,7 +27,7 @@ type: table
 - author_clicks (bigint, "打开作者主页的展示次数")
 - comment_opens (bigint, "打开评论区的展示次数")
 
-## relations
+## 说明
 
 一个有展示的视频每周一行，按 `item_id` 关联视频维度可获得作者和时长段。次数可以沿视频维度汇总，内容比率的权重分别见[完播率](metrics/viewing/completion-rate.md)和[内容收藏率](metrics/feedback/bookmark-rate.md)。
 

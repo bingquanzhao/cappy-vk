@@ -32,7 +32,7 @@
 
 回答时写明观察窗口、统计单位和比率的分母。“活跃”或“转化”有多种解释时，先查对应指标文件。如果仍无法确定目标行为，向提问者确认。
 
-选表后，到[数仓表目录](tables/type=doris/database=internal.cappy_vk_lsvd_3w/schema=internal.cappy_vk_lsvd_3w/)查看 `table=<表名>.md` 的 `## Description`、`## Columns` 和 `## relations`。
+选表后，到[数仓表目录](tables/type=doris/database=internal.cappy_vk_lsvd_3w/schema=internal.cappy_vk_lsvd_3w/)查看 `table=<表名>.md` 的表说明、列定义和注意事项。
 
 按渠道或设备端筛选、分组或圈选人群时，先查[展示入口字典](metrics/dimensions/place.md)和[展示平台字典](metrics/dimensions/platform.md)。回答中使用这些业务名称时标明“按 Demo 映射”。
 

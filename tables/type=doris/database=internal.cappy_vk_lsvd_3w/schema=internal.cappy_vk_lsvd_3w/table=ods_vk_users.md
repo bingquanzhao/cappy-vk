@@ -6,13 +6,9 @@ type: table
 
 # ods_vk_users
 
-**Dataset:** `internal.cappy_vk_lsvd_3w`
-
 ## Description
 
 VK-LSVD 原始用户元数据快照，每行一名用户
-
-**Row count:** 10,000,000
 
 ## Columns (5)
 

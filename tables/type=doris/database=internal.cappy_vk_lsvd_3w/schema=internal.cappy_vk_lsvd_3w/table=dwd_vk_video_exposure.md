@@ -6,13 +6,9 @@ type: table
 
 # dwd_vk_video_exposure
 
-**Dataset:** `internal.cappy_vk_lsvd_3w`
-
 ## Description
 
 视频展示明细，每行一次展示及其反馈，可通过相对周序号和源文件行号追溯
-
-**Row count:** 298,690,419
 
 ## Columns (17)
 
@@ -34,7 +30,7 @@ type: table
 - clicked_author (tinyint, "本次展示中用户是否打开作者主页")
 - opened_comments (tinyint, "本次展示中用户是否打开评论区")
 
-## relations
+## 说明
 
 一行记录一次展示。用 `(week_no, source_row_no)` 唯一定位一行，行号从每周文件起点重新计数。同一用户不同展示的先后可按这两个字段排序。
 

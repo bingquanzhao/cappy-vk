@@ -6,13 +6,9 @@ type: table
 
 # ods_vk_interactions
 
-**Dataset:** `internal.cappy_vk_lsvd_3w`
-
 ## Description
 
 VK-LSVD 原始交互日志，每行表示向一名用户展示一个视频及其观看和反馈
-
-**Row count:** 298,690,419
 
 ## Columns (14)
 

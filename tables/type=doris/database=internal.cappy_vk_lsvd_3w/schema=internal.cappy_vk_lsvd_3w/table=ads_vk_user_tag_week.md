@@ -6,13 +6,9 @@ type: table
 
 # ads_vk_user_tag_week
 
-**Dataset:** `internal.cappy_vk_lsvd_3w`
-
 ## Description
 
 周用户标签集合，每行对应一个相对周、一个标签和一个规则版本
-
-**Row count:** 18
 
 ## Columns (4)
 
@@ -21,7 +17,7 @@ type: table
 - rule_version (smallint, "生成此标签时使用的规则版本号")
 - members (bitmap, "本周满足指定标签及版本条件的去重用户 ID 集合，以 Doris Bitmap 存储")
 
-## relations
+## 说明
 
 一行对应一个 `(week_no, tag_code, rule_version)`，`members` 是用户 ID 的 Bitmap。选择标签时限定周和版本。v1 标签对应以下指标文件。
 

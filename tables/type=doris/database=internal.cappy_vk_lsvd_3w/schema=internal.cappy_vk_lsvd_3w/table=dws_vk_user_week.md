@@ -6,13 +6,9 @@ type: table
 
 # dws_vk_user_week
 
-**Dataset:** `internal.cappy_vk_lsvd_3w`
-
 ## Description
 
 用户周行为汇总，每行一名用户在一个相对周内的展示、观看和反馈计数
-
-**Row count:** 18,153,500
 
 ## Columns (14)
 
@@ -31,7 +27,7 @@ type: table
 - author_clicks (bigint, "打开作者主页的展示次数")
 - comment_opens (bigint, "打开评论区的展示次数")
 
-## relations
+## 说明
 
 每个有展示的用户每周一行，业务键为 `(week_no, user_id)`。按周筛选后可用 `user_id` 关联不同周的人群。指标见[触达](metrics/audience/reach.md)、[回访](metrics/retention/returning-users.md)和[活动后续收藏率](metrics/campaigns/conversion-rate.md)。
 

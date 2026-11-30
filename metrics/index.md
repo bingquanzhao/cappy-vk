@@ -106,7 +106,3 @@ description: metrics/ 目录的完整索引，按业务主题列出全部指标�
 | [ordered-funnel.sql](metrics/queries/ordered-funnel.sql) | 按用户比较第一次有效观看与最后一次收藏的行号，输出各步人数和转化率。 |
 | [weekly-retention.sql](metrics/queries/weekly-retention.sql) | 以 W0 为起始人群，计算次周留存率、隔周留存率和连续三周留存。 |
 | [weekly-tag-overlap.sql](metrics/queries/weekly-tag-overlap.sql) | 同周作者页访问与分享人群的交集示例。 |
-
-## 维护方式
-
-新增指标时，在所属主题下建一个英文命名的 Markdown 文件，写明适用场景、观察窗口、统计单位和计算方法，frontmatter 补上 `name`、`description` 和 `type: metric`，并在本页加入链接。人数要交代如何去重，比率要写清分子和分母。活动临时调整口径时，在活动指标中引用常规定义并说明改动，周报继续引用常规定义。
