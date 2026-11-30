@@ -6,6 +6,14 @@
 
 例如，用户只问“有多少人收藏过视频？”，先问“你想统计哪一周或哪几周？当前样本覆盖 W0、W1、W2。”如果上一问已明确 W1，用户接着问“其中多少人还分享过？”，就沿用 W1。用户说“上周”等日历时间而无法对应到样本周时，追问具体指哪个样本周。
 
+## 样本与时间范围
+
+本项目使用 VK-LSVD 官方训练子集 `up-0.9_ip-0.9` 的前三个相对周（W0、W1、W2）。发布方按整个训练期的交互次数，分别排除了最活跃的 10% 用户和最热门的 10% 视频。因此，触达、留存和转化率描述这份样本中的行为。用户和视频维度来自全量元数据快照，覆盖的实体多于三周内实际出现的实体。[VK-LSVD 数据说明](https://huggingface.co/datasets/deepvk/VK-LSVD#data-description)
+
+本项目按自定的[展示入口](metrics/dimensions/place.md)和[展示平台](metrics/dimensions/platform.md)字典解释这两列并保留原始编码。客户端、地域和性别继续按源编码展示。可观察到的事件是站内视频展示及其反馈。人数口径见[触达](metrics/audience/reach.md)。推送送达、登录、启动和注册时间需要各自的日志。
+
+这三周的反馈标记可以描述收藏、分享和点踩等行为。判断新功能是否带来提升，需要实验分组、分流时间和结果窗口。判断沙盒用户是否满意，还需要相应的体验反馈。
+
 ## 指标导航
 
 指标定义统一查[指标目录](metrics/README.md)。根据问题选择目录，再读取对应指标文件。
@@ -24,6 +32,16 @@
 
 回答时写明观察窗口、统计单位和比率的分母。“活跃”或“转化”有多种解释时，先查对应指标文件。如果仍无法确定目标行为，向提问者确认。
 
-样本和时间范围见[数据说明](docs/data-scope.md)。三周收藏活动的业务背景见[活动说明](docs/campaigns/three-week-bookmark.md)。选表后，到[数仓表目录](databases/type=doris/database=internal.cappy_vk_lsvd_3w/schema=internal.cappy_vk_lsvd_3w/)核对字段（`columns.md`）、粒度和关联键（`annotations.md`）。
+选表后，到[数仓表目录](databases/type=doris/database=internal.cappy_vk_lsvd_3w/schema=internal.cappy_vk_lsvd_3w/)核对字段（`columns.md`）、粒度和关联键（`annotations.md`）。
 
 按渠道或设备端筛选、分组或圈选人群时，先查[展示入口字典](metrics/dimensions/place.md)和[展示平台字典](metrics/dimensions/platform.md)。回答中使用这些业务名称时标明“按 Demo 映射”。
+
+## 三周收藏活动
+
+这是用 VK 真实展示日志设计的回溯分析场景。运营想知道，在 W1 结束时放宽短视频的观看条件，会多圈出哪些用户，以及这些人在 W2 是否收藏过视频。日志记录的是用户的实际行为，未记录活动投放或实验分组。
+
+| 复盘时要回答的问题 | 使用的指标 |
+| --- | --- |
+| 按原规则可以圈出哪些人？ | [原名单](metrics/campaigns/standard-audience.md) |
+| “短视频看完也算”会怎样改变名单？ | [活动有效观看](metrics/campaigns/effective-views.md)、[放宽名单](metrics/campaigns/expanded-audience.md)、[净新增名单](metrics/campaigns/incremental-audience.md) |
+| 原名单、放宽名单和净新增名单各自表现如何？ | [后续收藏人数](metrics/campaigns/converted-users.md)、[后续收藏率](metrics/campaigns/conversion-rate.md) |

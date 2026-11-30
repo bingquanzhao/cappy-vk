@@ -47,7 +47,7 @@
 
 ## 活动指标
 
-[三周收藏活动](../docs/campaigns/three-week-bookmark.md)按历史日志回溯圈选和后续表现。
+三周收藏活动按历史日志回溯圈选和后续表现：W1 结束时放宽短视频观看条件，比较原名单、放宽名单、净新增名单，以及它们在 W2 的后续收藏。
 
 [活动有效观看次数](campaigns/effective-views.md)、[三周收藏活动原名单人数](campaigns/standard-audience.md)、[三周收藏活动放宽名单人数](campaigns/expanded-audience.md)、[三周收藏活动净新增人数](campaigns/incremental-audience.md)。
 
