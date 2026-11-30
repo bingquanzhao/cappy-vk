@@ -16,7 +16,7 @@
 
 ## 指标导航
 
-指标定义统一查[指标目录](metrics/README.md)。根据问题选择目录，再读取对应指标文件。
+指标定义统一查指标目录。根据问题选择目录，再读取对应指标文件。
 
 同一指标有多个版本时，用户指定版本就使用该版本。未指定时，默认使用版本号最大的定义，按数字比较（例如 V10 高于 V2）。同一指标原有的无版本号文件按 V1 处理。
 
@@ -32,7 +32,7 @@
 
 回答时写明观察窗口、统计单位和比率的分母。“活跃”或“转化”有多种解释时，先查对应指标文件。如果仍无法确定目标行为，向提问者确认。
 
-选表后，到[数仓表目录](databases/type=doris/database=internal.cappy_vk_lsvd_3w/schema=internal.cappy_vk_lsvd_3w/)核对字段（`columns.md`）、粒度和关联键（`annotations.md`）。
+选表后，到[数仓表目录](tables/type=doris/database=internal.cappy_vk_lsvd_3w/schema=internal.cappy_vk_lsvd_3w/)查看 `table=<表名>.md` 的 `## Description`、`## Columns` 和 `## relations`。
 
 按渠道或设备端筛选、分组或圈选人群时，先查[展示入口字典](metrics/dimensions/place.md)和[展示平台字典](metrics/dimensions/platform.md)。回答中使用这些业务名称时标明“按 Demo 映射”。
 

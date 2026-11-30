@@ -11,5 +11,3 @@ databases:
     catalog: internal
     database: cappy_vk_lsvd_3w
     schema_name: cappy_vk_lsvd_3w
-    templates:
-      - columns

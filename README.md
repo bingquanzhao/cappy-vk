@@ -8,7 +8,7 @@
 2. 在自己的 Cappy 实例中选择“从 GitHub 导入”，使用此仓库并配置分析模型。在“设置 → 项目 → 环境变量”填入 [config.yaml](config.yaml) 使用的四项连接参数：`VK_DORIS_HOST`、`VK_DORIS_PORT`、`VK_DORIS_USER`、`VK_DORIS_PASSWORD`。分析账号需要能查询 `cappy_vk_lsvd_3w`。
 3. 在项目对话中提问，例如“W1 在 Android 端通过搜索结果入口触达了多少人？” 也可以问“以 W2 为回流周，沉默核心用户的有效回流率是多少？”
 
-[指标目录](metrics/README.md)按业务主题组织。入口和平台名称使用本项目的[入口字典](metrics/dimensions/place.md)及[平台字典](metrics/dimensions/platform.md)。时间和抽样口径见[分析规则](agent.md)。
+指标按业务主题组织。入口和平台名称使用本项目的[入口字典](metrics/dimensions/place.md)及[平台字典](metrics/dimensions/platform.md)。时间和抽样口径见[分析规则](agent.md)。
 
 ## 数据来源
 

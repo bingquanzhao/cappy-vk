@@ -6,4 +6,4 @@ type: metric
 
 # 活动后续收藏人数
 
-选定一份名单（[原名单](standard-audience.md)、[放宽名单](expanded-audience.md)或[净新增名单](incremental-audience.md)），与 W2 的[收藏用户](../feedback/bookmark-users.md)取交集。每人最多贡献一次转化。回答多份名单时，分别计算和报告。
+选定一份名单（[原名单](metrics/campaigns/standard-audience.md)、[放宽名单](metrics/campaigns/expanded-audience.md)或[净新增名单](metrics/campaigns/incremental-audience.md)），与 W2 的[收藏用户](metrics/feedback/bookmark-users.md)取交集。每人最多贡献一次转化。回答多份名单时，分别计算和报告。

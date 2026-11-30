@@ -12,7 +12,7 @@ type: metric
 
 | 阶段 | 用户入选条件 |
 | --- | --- |
-| 核心周 T−2（W0） | 同周达到[观看活跃 V2](../audience/acticity_V2.md)（累计观看严格大于 1800 秒），且至少有一次[收藏](../feedback/bookmark-count.md)或[分享](../feedback/share-count.md)。两种行为均发生仍只算一人。 |
+| 核心周 T−2（W0） | 同周达到[观看活跃 V2](metrics/audience/acticity_V2.md)（累计观看严格大于 1800 秒），且至少有一次[收藏](metrics/feedback/bookmark-count.md)或[分享](metrics/feedback/share-count.md)。两种行为均发生仍只算一人。 |
 | 沉默周 T−1（W1） | 从上述核心用户中，保留当周累计观看不超过 60 秒、收藏和分享次数均为 0 的用户。完整周内没有该用户的记录，三项按 0 计。 |
 | 回流周 T（W2） | 从沉默名单中，统计当周重新达到观看活跃 V2 的用户。此阶段只考察观看恢复，单次短暂回访不足以达标。 |
 
