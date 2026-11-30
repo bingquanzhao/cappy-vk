@@ -65,7 +65,7 @@ def main():
         if "VK_DORIS_PASSWORD" not in os.environ:
             missing.append("VK_DORIS_PASSWORD")
         if missing:
-            parser.error("Set the variables in warehouse/.env first: " + ", ".join(missing))
+            parser.error("Set the variables in data/.env first: " + ", ".join(missing))
     for step in steps:
         print(f"== {step} ==", flush=True)
         if step == "download":

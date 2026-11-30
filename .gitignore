@@ -3,8 +3,8 @@
 !.env.example
 __pycache__/
 .DS_Store
-/warehouse/.venv/
-/warehouse/data/
-/warehouse/runs/
-/warehouse/verified.json
+/data/.venv/
+/data/data/
+/data/runs/
+/data/verified.json
 *.parquet

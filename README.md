@@ -4,7 +4,7 @@
 
 ## 开始使用
 
-1. 克隆此仓库，在可访问 Doris 的机器上按[数仓准备指南](warehouse/README.md)下载五个源文件、建表、导入并执行 ETL。
+1. 克隆此仓库，在可访问 Doris 的机器上按[数仓准备指南](data/README.md)下载五个源文件、建表、导入并执行 ETL。
 2. 在自己的 Cappy 实例中选择“从 GitHub 导入”，使用此仓库并配置分析模型。在“设置 → 项目 → 环境变量”填入 [config.yaml](config.yaml) 使用的四项连接参数：`VK_DORIS_HOST`、`VK_DORIS_PORT`、`VK_DORIS_USER`、`VK_DORIS_PASSWORD`。分析账号需要能查询 `cappy_vk_lsvd_3w`。
 3. 在项目对话中提问，例如“W1 在 Android 端通过搜索结果入口触达了多少人？” 也可以问“以 W2 为回流周，沉默核心用户的有效回流率是多少？”
 
@@ -12,4 +12,4 @@
 
 ## 数据来源
 
-项目使用 VK 团队公开的 VK-LSVD 训练子集 `up-0.9_ip-0.9` 的 W0、W1、W2 和用户、视频元数据。数据卡标注 Apache-2.0。复现使用的版本、文件路径和 SHA-256 见[源文件清单](warehouse/source.json)。[VK-LSVD 数据卡](https://huggingface.co/datasets/deepvk/VK-LSVD) · [数据集论文](https://arxiv.org/abs/2602.04567)
+项目使用 VK 团队公开的 VK-LSVD 训练子集 `up-0.9_ip-0.9` 的 W0、W1、W2 和用户、视频元数据。数据卡标注 Apache-2.0。复现使用的版本、文件路径和 SHA-256 见[源文件清单](data/source.json)。[VK-LSVD 数据卡](https://huggingface.co/datasets/deepvk/VK-LSVD) · [数据集论文](https://arxiv.org/abs/2602.04567)

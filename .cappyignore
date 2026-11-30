@@ -1,4 +1,4 @@
 templates/
 *.j2
 tests/
-warehouse/
+data/
