@@ -26,3 +26,13 @@ VK-LSVD 原始交互日志，每行表示向一名用户展示一个视频及其
 - bookmark (tinyint, "本次展示中用户是否收藏视频")
 - click_on_author (tinyint, "本次展示中用户是否打开作者主页")
 - open_comments (tinyint, "本次展示中用户是否打开评论区")
+
+## 说明
+
+每行是一次站内视频展示，记录展示上下文、观看时长和反馈。源数据中同一 `(user_id, item_id)` 对没有重复展示。
+
+源文件按周组织（`week_XX.parquet`），文件内各行按时间递增；`week_no` 和 `source_row_no` 由入仓时补入，可据此还原同一用户的展示先后。
+
+所有分类字段（`user_id`、`item_id`、`place`、`platform`、`agent`）都是匿名化后的稳定整数 ID，跨数据文件与 split 保持一致，源数据不提供逆向映射。发布方按时间顺序划分 train / validation / test，本项目使用其中 train 子样本的前三个相对周。
+
+字段定义与来源见 [VK-LSVD 数据说明](https://huggingface.co/datasets/deepvk/VK-LSVD#data-description)。
