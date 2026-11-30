@@ -8,22 +8,22 @@
 
 ## 指标导航
 
-指标定义统一查[指标目录](docs/metrics/README.md)。根据问题选择目录，再读取对应指标文件。
+指标定义统一查[指标目录](metrics/README.md)。根据问题选择目录，再读取对应指标文件。
 
 同一指标有多个版本时，用户指定版本就使用该版本。未指定时，默认使用版本号最大的定义，按数字比较（例如 V10 高于 V2）。同一指标原有的无版本号文件按 V1 处理。
 
 | 分析问题 | 指标位置 |
 | --- | --- |
-| 展示给了多少人？哪些人活跃或偏好特定作者？几个标签合并、重叠或独有多少人？ | [人群与标签](docs/metrics/audience/) |
-| 看了多久？多少人深度观看？哪些视频完播率更高？ | [观看与内容表现](docs/metrics/viewing/) |
-| 点赞、收藏等反馈发生多少次、有多少人参与？内容收藏率是多少？ | [互动反馈](docs/metrics/feedback/) |
-| 起始周的人后来回来多少？连续留存或沉默后回流的有多少人？ | [回访与留存](docs/metrics/retention/) |
-| 按顺序完成各步的有多少人？哪一步转化率低？ | [有序漏斗](docs/metrics/funnels/) |
-| 同一批用户的观看趋势和随后互动趋势有关吗？ | [趋势与相关性](docs/metrics/trends/) |
-| 三周收藏活动放宽规则后，名单多了多少人？其中多少人后来收藏？ | [活动指标](docs/metrics/campaigns/) |
+| 展示给了多少人？哪些人活跃或偏好特定作者？几个标签合并、重叠或独有多少人？ | [人群与标签](metrics/audience/) |
+| 看了多久？多少人深度观看？哪些视频完播率更高？ | [观看与内容表现](metrics/viewing/) |
+| 点赞、收藏等反馈发生多少次、有多少人参与？内容收藏率是多少？ | [互动反馈](metrics/feedback/) |
+| 起始周的人后来回来多少？连续留存或沉默后回流的有多少人？ | [回访与留存](metrics/retention/) |
+| 按顺序完成各步的有多少人？哪一步转化率低？ | [有序漏斗](metrics/funnels/) |
+| 同一批用户的观看趋势和随后互动趋势有关吗？ | [趋势与相关性](metrics/trends/) |
+| 三周收藏活动放宽规则后，名单多了多少人？其中多少人后来收藏？ | [活动指标](metrics/campaigns/) |
 
 回答时写明观察窗口、统计单位和比率的分母。“活跃”或“转化”有多种解释时，先查对应指标文件。如果仍无法确定目标行为，向提问者确认。
 
 样本和时间范围见[数据说明](docs/data-scope.md)。三周收藏活动的业务背景见[活动说明](docs/campaigns/three-week-bookmark.md)。选表后，到[数仓表目录](databases/type=doris/database=internal.cappy_vk_lsvd_3w/schema=internal.cappy_vk_lsvd_3w/)核对字段（`columns.md`）、粒度和关联键（`annotations.md`）。
 
-按渠道或设备端筛选、分组或圈选人群时，先查[展示入口字典](docs/dimensions/place.md)和[展示平台字典](docs/dimensions/platform.md)。回答中使用这些业务名称时标明“按 Demo 映射”。
+按渠道或设备端筛选、分组或圈选人群时，先查[展示入口字典](metrics/dimensions/place.md)和[展示平台字典](metrics/dimensions/platform.md)。回答中使用这些业务名称时标明“按 Demo 映射”。

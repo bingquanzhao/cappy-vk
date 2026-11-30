@@ -4,6 +4,6 @@
 
 | 复盘时要回答的问题 | 使用的指标 |
 | --- | --- |
-| 按原规则可以圈出哪些人？ | [原名单](../metrics/campaigns/standard-audience.md) |
-| “短视频看完也算”会怎样改变名单？ | [活动有效观看](../metrics/campaigns/effective-views.md)、[放宽名单](../metrics/campaigns/expanded-audience.md)、[净新增名单](../metrics/campaigns/incremental-audience.md) |
-| 原名单、放宽名单和净新增名单各自表现如何？ | [后续收藏人数](../metrics/campaigns/converted-users.md)、[后续收藏率](../metrics/campaigns/conversion-rate.md) |
+| 按原规则可以圈出哪些人？ | [原名单](../../metrics/campaigns/standard-audience.md) |
+| “短视频看完也算”会怎样改变名单？ | [活动有效观看](../../metrics/campaigns/effective-views.md)、[放宽名单](../../metrics/campaigns/expanded-audience.md)、[净新增名单](../../metrics/campaigns/incremental-audience.md) |
+| 原名单、放宽名单和净新增名单各自表现如何？ | [后续收藏人数](../../metrics/campaigns/converted-users.md)、[后续收藏率](../../metrics/campaigns/conversion-rate.md) |
