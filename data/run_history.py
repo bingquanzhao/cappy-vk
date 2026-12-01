@@ -26,11 +26,7 @@ class Run:
             out.write(json.dumps(record, ensure_ascii=False) + "\n")
 
     def execute(self, cursor, week, table, template, **params):
-        sql = (
-            (self.path / "inputs" / template)
-            .read_text()
-            .format(week=week, table=table, **params)
-        )
+        sql = template.format(week=week, table=table, **params)
         filename = f"week_{week:02d}-{table}.sql"
         (self.path / filename).write_text(sql.rstrip().removesuffix(";") + ";\n")
         self.event("sql_submitted", file=filename, table=table, week=week)
@@ -50,7 +46,7 @@ def record_run(operation, files, **scope):
         inputs = path / "inputs"
         inputs.mkdir()
         for name in dict.fromkeys(
-            ("source.json", "schema.sql", "settings.py", "run_history.py", *files)
+            ("source.json", "prepare.py", "settings.py", "run_history.py", *files)
         ):
             (inputs / name).write_bytes((ROOT / name).read_bytes())
         yield run

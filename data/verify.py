@@ -29,6 +29,106 @@ MEASURES = (
 )
 
 
+REFERENCE_COHORT_SQL = """WITH users AS (
+    SELECT user_id,
+           MAX(CASE WHEN week_no = 0 THEN 1 ELSE 0 END) AS reached_w0,
+           SUM(CASE WHEN week_no IN (0, 1) THEN bookmarks ELSE 0 END) AS prior_bookmarks,
+           SUM(CASE WHEN week_no = 1 THEN standard_views ELSE 0 END) AS standard_views,
+           SUM(CASE WHEN week_no = 1 THEN expanded_views ELSE 0 END) AS expanded_views,
+           SUM(CASE WHEN week_no = 2 THEN bookmarks ELSE 0 END) AS future_bookmarks
+    FROM source_week GROUP BY user_id
+)
+SELECT user_id, standard_views, expanded_views, future_bookmarks
+FROM users
+WHERE reached_w0 = 1 AND prior_bookmarks = 0 AND expanded_views >= 3
+"""
+
+COHORT_SQL = """WITH qualifying_users AS (
+    SELECT user_id FROM dwd_vk_video_exposure
+    WHERE week_no = 1 AND (watch_seconds >= 10 OR (duration_seconds BETWEEN 1 AND 9 AND observed_complete))
+    GROUP BY user_id HAVING COUNT(*) >= 3
+), temporary_rule AS (
+    SELECT BITMAP_UNION(TO_BITMAP(user_id)) AS members FROM qualifying_users
+), eligibility AS (
+    SELECT BITMAP_ANDNOT(
+               BITMAP_UNION(IF(week_no = 0 AND tag_code = 'reached', members, BITMAP_EMPTY())),
+               BITMAP_UNION(IF(week_no IN (0, 1) AND tag_code = 'bookmarked', members, BITMAP_EMPTY()))
+           ) AS eligible,
+           BITMAP_UNION(IF(week_no = 1 AND tag_code = 'deep_viewer', members, BITMAP_EMPTY())) AS standard,
+           BITMAP_UNION(IF(week_no = 2 AND tag_code = 'bookmarked', members, BITMAP_EMPTY())) AS outcome
+    FROM ads_vk_user_tag_week WHERE rule_version = 1
+), cohorts AS (
+    SELECT BITMAP_AND(e.eligible, e.standard) AS standard,
+           BITMAP_AND(e.eligible, t.members) AS expanded,
+           BITMAP_AND(e.eligible, BITMAP_ANDNOT(t.members, e.standard)) AS added, e.outcome
+    FROM eligibility e CROSS JOIN temporary_rule t
+), counts AS (
+    SELECT BITMAP_COUNT(standard) AS standard_users, BITMAP_AND_COUNT(standard, outcome) AS standard_converted,
+           BITMAP_COUNT(expanded) AS expanded_users, BITMAP_AND_COUNT(expanded, outcome) AS expanded_converted,
+           BITMAP_COUNT(added) AS added_users, BITMAP_AND_COUNT(added, outcome) AS added_converted
+    FROM cohorts
+)
+SELECT counts.*,
+       ROUND(100.0 * standard_converted / NULLIF(standard_users, 0), 4) AS standard_bookmark_pct,
+       ROUND(100.0 * expanded_converted / NULLIF(expanded_users, 0), 4) AS expanded_bookmark_pct,
+       ROUND(100.0 * added_converted / NULLIF(added_users, 0), 4) AS added_bookmark_pct
+FROM counts
+"""
+
+OVERLAP_SQL = """WITH audiences AS (
+    SELECT BITMAP_UNION(IF(tag_code = 'deep_viewer', members, BITMAP_EMPTY())) AS deep,
+           BITMAP_UNION(IF(tag_code = 'bookmarked', members, BITMAP_EMPTY())) AS saved
+    FROM ads_vk_user_tag_week WHERE week_no = 1 AND rule_version = 1
+)
+SELECT BITMAP_COUNT(deep) AS deep_users, BITMAP_COUNT(saved) AS bookmark_users,
+       BITMAP_AND_COUNT(deep, saved) AS both_users,
+       BITMAP_COUNT(BITMAP_ANDNOT(deep, saved)) AS deep_only,
+       BITMAP_COUNT(BITMAP_ANDNOT(saved, deep)) AS bookmark_only FROM audiences
+"""
+
+RETENTION_SQL = """WITH audience AS (
+    SELECT BITMAP_UNION(IF(week_no = 0, members, BITMAP_EMPTY())) AS base,
+           BITMAP_UNION(IF(week_no = 1, members, BITMAP_EMPTY())) AS w1,
+           BITMAP_UNION(IF(week_no = 2, members, BITMAP_EMPTY())) AS w2
+    FROM ads_vk_user_tag_week WHERE tag_code = 'reached' AND rule_version = 1
+)
+SELECT BITMAP_COUNT(base) AS reached_w0,
+       BITMAP_AND_COUNT(base, w1) AS returned_w1,
+       BITMAP_AND_COUNT(base, w2) AS returned_w2,
+       BITMAP_AND_COUNT(BITMAP_AND(base, w1), w2) AS present_all_weeks
+FROM audience
+"""
+
+ORDERED_FUNNEL_SQL = """WITH per_user AS (
+    SELECT user_id,
+           MIN(IF(watch_seconds >= 10, source_row_no, NULL)) AS first_watch,
+           MAX(IF(bookmarked, source_row_no, NULL)) AS last_bookmark
+    FROM dwd_vk_video_exposure WHERE week_no = 1 GROUP BY user_id
+)
+SELECT COUNT(*) AS reached,
+       COUNT(first_watch) AS watched_at_least_10s,
+       SUM(IF(last_bookmark > first_watch, 1, 0)) AS bookmarked_on_later_exposure
+FROM per_user
+"""
+
+CONTENT_PERFORMANCE_SQL = """WITH classified AS (
+    SELECT CASE WHEN v.duration_seconds BETWEEN 1 AND 9 THEN '01-09'
+                WHEN v.duration_seconds BETWEEN 10 AND 29 THEN '10-29'
+                WHEN v.duration_seconds BETWEEN 30 AND 59 THEN '30-59'
+                WHEN v.duration_seconds BETWEEN 60 AND 254 THEN '60-254'
+                ELSE 'outside_measurement' END AS duration_band,
+           w.exposures, w.observed_completions, w.measurable_completions, w.bookmarks
+    FROM dws_vk_video_week w JOIN dim_vk_video v ON w.item_id = v.item_id
+    WHERE w.week_no = 1
+)
+SELECT duration_band, SUM(exposures) AS exposures, SUM(observed_completions) AS completions,
+       SUM(measurable_completions) AS measurable, SUM(bookmarks) AS bookmarks,
+       ROUND(100.0 * SUM(observed_completions) / NULLIF(SUM(measurable_completions), 0), 4) AS completion_pct,
+       ROUND(100.0 * SUM(bookmarks) / NULLIF(SUM(exposures), 0), 4) AS bookmark_pct
+FROM classified GROUP BY duration_band ORDER BY duration_band
+"""
+
+
 def reference(source, inputs=ROOT):
     manifest = json.loads((inputs / "source.json").read_text())
     for name, entry in manifest["files"].items():
@@ -89,9 +189,7 @@ def reference(source, inputs=ROOT):
                             FROM events WHERE file_row_number IN (0, 524287, 524288, 1048575, 104792374)
                             ORDER BY file_row_number""").fetchall()
             print(f"Parquet week {week}: reconciler scanned {row[0]} rows", flush=True)
-        local.execute(
-            "CREATE TEMP TABLE cohort AS " + (inputs / "reference.sql").read_text()
-        )
+        local.execute("CREATE TEMP TABLE cohort AS " + REFERENCE_COHORT_SQL)
         cohort = local.execute("""SELECT count(*) FILTER (WHERE standard_views >= 3),
                             count(*) FILTER (WHERE standard_views >= 3 AND future_bookmarks > 0),
                             count(*), count(*) FILTER (WHERE future_bookmarks > 0),
@@ -143,14 +241,14 @@ def doris(ref, inputs=ROOT):
     results = {}
     with connection() as db, db.cursor() as q:
         q.execute("SET query_timeout=1200")
-        for name, key in (
-            ("cohort", "cohort"),
-            ("overlap", "overlap"),
-            ("retention", "retention"),
-            ("ordered_funnel", "funnel"),
+        for name, key, sql in (
+            ("cohort", "cohort", COHORT_SQL),
+            ("overlap", "overlap", OVERLAP_SQL),
+            ("retention", "retention", RETENTION_SQL),
+            ("ordered_funnel", "funnel", ORDERED_FUNNEL_SQL),
         ):
             start = time.perf_counter()
-            q.execute((inputs / (name + ".sql")).read_text())
+            q.execute(sql)
             observed = q.fetchone()
             expected = ref[key][1:] if name == "retention" else ref[key]
             row = list(map(int, observed[: len(expected)]))
@@ -166,7 +264,7 @@ def doris(ref, inputs=ROOT):
                     row.append(ratio)
             results[name] = dict(zip((c[0] for c in q.description), row))
             print(f"Doris {name}: {time.perf_counter() - start:.2f}s", flush=True)
-        q.execute((inputs / "content_performance.sql").read_text())
+        q.execute(CONTENT_PERFORMANCE_SQL)
         bands = [
             [
                 r[0],
@@ -295,17 +393,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("source", type=Path)
     args = parser.parse_args()
-    files = (
-        "verify.py",
-        "build.py",
-        "reference.sql",
-        "retention.sql",
-        "ordered_funnel.sql",
-        "cohort.sql",
-        "overlap.sql",
-        "content_performance.sql",
-    )
-    with record_run("verify", files) as record:
+    with record_run("verify", ("verify.py", "build.py")) as record:
         inputs = record.path / "inputs"
         results = doris(reference(args.source, inputs), inputs)
         snapshot = json.dumps(results, ensure_ascii=False, indent=2) + "\n"
