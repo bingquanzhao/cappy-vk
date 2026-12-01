@@ -9,11 +9,62 @@ WEEKS = (85_386_270, 104_792_375, 108_511_774)
 GRAINS = (("dws_vk_user_week", "user_id"), ("dws_vk_video_week", "item_id"))
 
 
+DETAIL_SQL = """INSERT OVERWRITE TABLE dwd_vk_video_exposure PARTITION (p{week:02d}) (
+    week_no, user_id, item_id, source_row_no, author_id, duration_seconds, place_code,
+    platform_code, agent_code, watch_seconds, observed_complete, liked, disliked, shared,
+    bookmarked, clicked_author, opened_comments
+)
+SELECT e.week_no, e.user_id, e.item_id, e.source_row_no, v.author_id, v.duration_seconds,
+       e.place, e.platform, e.agent, e.timespent,
+       CASE WHEN v.duration_seconds BETWEEN 1 AND 254 THEN e.timespent >= v.duration_seconds END,
+       e.`like`, e.dislike, e.share, e.bookmark, e.click_on_author, e.open_comments
+FROM ods_vk_interactions e
+LEFT JOIN dim_vk_video v ON v.item_id = e.item_id
+WHERE e.week_no = {week}
+"""
+
+AGGREGATE_WEEK_SQL = """INSERT OVERWRITE TABLE {table} PARTITION (p{week:02d}) (
+    week_no, {entity}, exposures, positive_watches, watch_seconds, watches_10s,
+    observed_completions, measurable_completions, likes, dislikes, shares, bookmarks,
+    author_clicks, comment_opens
+)
+SELECT week_no, {entity}, COUNT(*), SUM(IF(watch_seconds > 0, 1, 0)), SUM(watch_seconds),
+       SUM(IF(watch_seconds >= 10, 1, 0)),
+       SUM(IF(observed_complete, 1, 0)), COUNT(observed_complete),
+       SUM(IF(liked, 1, 0)), SUM(IF(disliked, 1, 0)), SUM(IF(shared, 1, 0)),
+       SUM(IF(bookmarked, 1, 0)), SUM(IF(clicked_author, 1, 0)), SUM(IF(opened_comments, 1, 0))
+FROM dwd_vk_video_exposure
+WHERE week_no = {week}
+GROUP BY week_no, {entity}
+"""
+
+MATERIALIZE_BITMAPS_SQL = """INSERT OVERWRITE TABLE ads_vk_user_tag_week PARTITION (p{week:02d}) (
+    week_no, tag_code, rule_version, members
+)
+SELECT week_no, 'reached', 1, BITMAP_UNION(IF(exposures > 0, TO_BITMAP(user_id), BITMAP_EMPTY()))
+FROM dws_vk_user_week WHERE week_no = {week} GROUP BY week_no
+UNION ALL
+SELECT week_no, 'bookmarked', 1, BITMAP_UNION(IF(bookmarks > 0, TO_BITMAP(user_id), BITMAP_EMPTY()))
+FROM dws_vk_user_week WHERE week_no = {week} GROUP BY week_no
+UNION ALL
+SELECT week_no, 'deep_viewer', 1, BITMAP_UNION(IF(watches_10s >= 3, TO_BITMAP(user_id), BITMAP_EMPTY()))
+FROM dws_vk_user_week WHERE week_no = {week} GROUP BY week_no
+UNION ALL
+SELECT week_no, 'author_visitor', 1, BITMAP_UNION(IF(author_clicks > 0, TO_BITMAP(user_id), BITMAP_EMPTY()))
+FROM dws_vk_user_week WHERE week_no = {week} GROUP BY week_no
+UNION ALL
+SELECT week_no, 'shared', 1, BITMAP_UNION(IF(shares > 0, TO_BITMAP(user_id), BITMAP_EMPTY()))
+FROM dws_vk_user_week WHERE week_no = {week} GROUP BY week_no
+UNION ALL
+SELECT week_no, 'negative_feedback', 1, BITMAP_UNION(IF(dislikes > 0, TO_BITMAP(user_id), BITMAP_EMPTY()))
+FROM dws_vk_user_week WHERE week_no = {week} GROUP BY week_no
+"""
+
+
 def run(weeks):
     weeks = list(weeks)
-    inputs = ("build.py", "detail.sql", "aggregate_week.sql", "materialize_bitmaps.sql")
     with (
-        record_run("build", inputs, weeks=weeks) as record,
+        record_run("build", ("build.py",), weeks=weeks) as record,
         connection() as db,
         db.cursor() as cur,
     ):
@@ -42,7 +93,7 @@ def run(weeks):
             record.event("source_week", week=week, rows=rows, expected=expected)
             if rows != expected:
                 raise ValueError(f"ODS week {week} differs from the pinned snapshot")
-            record.execute(cur, week, "dwd_vk_video_exposure", "detail.sql")
+            record.execute(cur, week, "dwd_vk_video_exposure", DETAIL_SQL)
             cur.execute(
                 """SELECT COUNT(*), COUNT(author_id), MIN(source_row_no), MAX(source_row_no),
                           BITMAP_UNION_COUNT(TO_BITMAP(source_row_no))
@@ -65,7 +116,7 @@ def run(weeks):
                 )
             print(f"Week {week}: validated {expected} detail rows", flush=True)
             for table, entity in GRAINS:
-                record.execute(cur, week, table, "aggregate_week.sql", entity=entity)
+                record.execute(cur, week, table, AGGREGATE_WEEK_SQL, entity=entity)
                 cur.execute(
                     f"SELECT SUM(exposures), COUNT(*) FROM {table} WHERE week_no=%s",
                     (week,),
@@ -92,7 +143,9 @@ def run(weeks):
             record.event("missing_user_dimension", week=week, rows=missing_users)
             if missing_users:
                 raise ValueError(f"Week {week} has users without a dimension record")
-            record.execute(cur, week, "ads_vk_user_tag_week", "materialize_bitmaps.sql")
+            record.execute(
+                cur, week, "ads_vk_user_tag_week", MATERIALIZE_BITMAPS_SQL
+            )
             cur.execute(
                 "SELECT COUNT(*) FROM ads_vk_user_tag_week WHERE week_no=%s", (week,)
             )
