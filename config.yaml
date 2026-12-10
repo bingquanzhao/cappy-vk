@@ -4,10 +4,10 @@
 databases:
   - name: vk-doris
     type: doris
-    host: "{{ env('VK_DORIS_HOST') }}"
-    port: "{{ env('VK_DORIS_PORT') }}"
-    user: "{{ env('VK_DORIS_USER') }}"
-    password: "{{ env('VK_DORIS_PASSWORD') }}"
+    host: 127.0.0.1
+    port: 19030
+    user: admin
+    password: admin
     catalog: internal
     database: cappy_vk_lsvd_3w
     schema_name: cappy_vk_lsvd_3w
